@@ -1,0 +1,35 @@
+========================================================================
+QUANTUM CYBERSHIELD — REAL IBM QUANTUM HARDWARE VERIFICATION PROOF (+5)
+========================================================================
+Completed Timestamp:   2026-11-26 17:52:57 UTC
+IBM Quantum Backend:   ibm_quebec (156 physical qubits)
+Job ID:                dc4729ds2omc738es5ng
+Dashboard URL:         https://quantum.cloud.ibm.com/jobs/dc4729ds2omc738es5ng
+Channel / Instance:    ibm_quantum_platform
+Circuit Architecture:  8-qubit Dense Dual-Axis Feature Map (16 features, reps=1)
+Kernel Scale:          0.5 (from multi-scale production kernel (0.25, 0.5, 1.0))
+Feature Ordering:      ['periodicity', 'out_in_byte_ratio', 'failure_ratio', 'unique_destinations', 'temporal_correlation', 'burstiness', 'historical_deviation', 'port_diversity', 'duration_s', 'packet_count', 'mean_packet_bytes', 'std_packet_bytes', 'mean_interarrival_ms', 'cv_interarrival', 'connections_per_min', 'packet_size_entropy']
+Shots per Circuit:     4096
+Dynamical Decoupling:  enabled (XY4)
+Transpiled Depth:      min=1, median=96, max=100
+Transpiled 2Q Gates:   min=0, median=52, max=52
+
+Summary Agreement (Real IBM QPU vs. Ideal Qiskit Statevector):
+  All 12 circuits:     Pearson r = 0.9375 (p=6.77e-06) | Spearman rho = 0.9983 | MAE = 0.1616
+  10 cross pairs only: Pearson r = 0.9982 (p=4.45e-11) | Spearman rho = 1.0000
+  2 self-overlaps:     Mean raw hardware fidelity = 0.9493 (ideal = 1.0000)
+
+Idx  Type              Val (Class)         LM (Class)            Ideal      QPU    |Err|  Depth   2Q
+------------------------------------------------------------------------------------------------
+  0  self_calibration  validation_000829(b)  validation_000829(b)   1.0000   0.9468   0.0532      1    0
+  1  self_calibration  validation_000910(s)  validation_000910(s)   1.0000   0.9519   0.0481      1    0
+  2  val_vs_landmark   validation_000031(s)  train_006456(l)      0.1092   0.0723   0.0370     92   52
+  3  val_vs_landmark   validation_000096(b)  train_005800(l)      0.1757   0.1270   0.0487    100   52
+  4  val_vs_landmark   validation_000619(l)  train_003561(b)      0.2711   0.1763   0.0948     99   52
+  5  val_vs_landmark   validation_000600(s)  train_001230(l)      0.3665   0.2583   0.1082    100   52
+  6  val_vs_landmark   validation_000813(b)  train_005954(b)      0.4622   0.2891   0.1732     99   52
+  7  val_vs_landmark   validation_000777(l)  train_001354(b)      0.5575   0.3447   0.2128     90   52
+  8  val_vs_landmark   validation_000130(s)  train_003613(b)      0.6533   0.4248   0.2285     96   52
+  9  val_vs_landmark   validation_000455(b)  train_006195(b)      0.7489   0.4773   0.2716     96   52
+ 10  val_vs_landmark   validation_000284(s)  train_000066(l)      0.8446   0.5217   0.3229     93   52
+ 11  val_vs_landmark   validation_000149(b)  train_001973(b)      0.9403   0.6001   0.3402     99   52
