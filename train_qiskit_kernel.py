@@ -3,11 +3,11 @@
 Pipeline architecture:
 1. log1p preprocessing for skewed positive network features
 2. Blended shift-triggered unsupervised quantile alignment in log1p space
-3. 5-fold stratified ensemble combining:
+3. 20-fold stratified ensemble combining:
   - 0.35 x Qiskit 8-qubit all-16-feature 3-scale quantum kernel + LogisticRegression
   - 0.45 x Regularized HistGradientBoosting on log1p + stealth interaction features
   - 0.20 x Regularized ExtraTreesClassifier on log1p + stealth interaction features
-4. Out-of-fold validated threshold weight tuning on 5-fold train.csv OOF predictions
+4. Out-of-fold validated threshold weight tuning on 20-fold train.csv OOF predictions
 5. Honest holdout evaluation on untouched validation.csv + hidden CSV submissions
 """
 
@@ -16,6 +16,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from scipy.stats import ks_2samp
@@ -29,6 +30,7 @@ from quantum_kernel import dense_quantum_kernel_matrix, verify_vectorized_matche
 
 HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE / "data"
+DEFAULT_MODEL_PATH = HERE / "model_bundle.joblib"
 SEED = 42
 
 SKEWED_POSITIVE_FEATURES = (
@@ -263,7 +265,7 @@ def search_best_weights_cv(
 def fit_and_evaluate(
     train_df: pd.DataFrame,
     val_df: pd.DataFrame,
-    n_folds: int = 5,
+    n_folds: int = 20,
     m_landmarks: int = 400,
     reps: int = 1,
     scales: Sequence[float] = (0.25, 0.5, 1.0),
@@ -273,7 +275,7 @@ def fit_and_evaluate(
     c_reg: float = 1.0,
     seed: int = SEED,
 ) -> dict:
-    """Fit 5-fold hybrid Qiskit Quantum Kernel + HGB + ExtraTrees ensemble."""
+    """Fit K-fold hybrid Qiskit Quantum Kernel + HGB + ExtraTrees ensemble."""
     assert np.isclose(qk_weight + hgb_weight + et_weight, 1.0), (
         "Ensemble model weights must sum to 1.0"
     )
@@ -376,9 +378,9 @@ def fit_and_evaluate(
     best_weights, cv_oof_score, default_oof_score = search_best_weights_cv(
         oof_probs, y_train, splits
     )
-    print(f"5-Fold Train OOF (argmax):     {default_oof_score:.2f}/70")
+    print(f"{n_folds}-Fold Train OOF (argmax):    {default_oof_score:.2f}/70")
     print(
-        f"5-Fold Train OOF (CV-tuned):   {cv_oof_score:.2f}/70 with weights={best_weights}"
+        f"{n_folds}-Fold Train OOF (CV-tuned):  {cv_oof_score:.2f}/70 with weights={best_weights}"
     )
 
     model_bundle = {
@@ -422,7 +424,7 @@ def predict_proba_dataset(
     model_bundle: dict,
     label: str = "test",
 ) -> np.ndarray:
-    """Predict averaged 5-fold hybrid probabilities with shift-triggered alignment."""
+    """Predict averaged K-fold hybrid probabilities with shift-triggered alignment."""
     df_log = to_log_frame(df, model_bundle["feature_cols"])
     df_log, aligned = align_shifted_domain(model_bundle["tr_log_ref"], df_log)
     if aligned:
@@ -491,8 +493,36 @@ def make_submission(
     )
 
 
-def run_pipeline(data_dir: Path = DATA_DIR, out_dir: Path = HERE) -> dict:
-    """Load data, train the hybrid Qiskit kernel pipeline, and write hidden submissions."""
+def save_model_bundle(
+    model_bundle: dict,
+    out_path: Path = DEFAULT_MODEL_PATH,
+) -> Path:
+    """Persist the trained hybrid model bundle to disk for fast live demo inference."""
+    out_path = Path(out_path)
+    joblib.dump(model_bundle, out_path, compress=3)
+    size_mb = out_path.stat().st_size / (1024 * 1024)
+    print(f"Saved trained model bundle to {out_path.name} ({size_mb:.2f} MB)")
+    return out_path
+
+
+def load_model_bundle(model_path: Path = DEFAULT_MODEL_PATH) -> dict:
+    """Load a previously saved hybrid model bundle from disk."""
+    model_path = Path(model_path)
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"Saved model not found at {model_path}. "
+            "Run `python train_qiskit_kernel.py` once to train and save it."
+        )
+    return joblib.load(model_path)
+
+
+def run_pipeline(
+    data_dir: Path = DATA_DIR,
+    out_dir: Path = HERE,
+    save_model: bool = True,
+    model_path: Path | None = None,
+) -> dict:
+    """Load data, train the hybrid Qiskit kernel pipeline, save model, and write hidden submissions."""
     train_df = pd.read_csv(data_dir / "train.csv")
     val_df = pd.read_csv(data_dir / "validation.csv")
     test_a_df = pd.read_csv(data_dir / "test_hidden_a.csv")
@@ -508,6 +538,9 @@ def run_pipeline(data_dir: Path = DATA_DIR, out_dir: Path = HERE) -> dict:
     )
 
     model_bundle = fit_and_evaluate(train_df, val_df)
+    if save_model:
+        target_model_path = model_path or (out_dir / DEFAULT_MODEL_PATH.name)
+        save_model_bundle(model_bundle, target_model_path)
     make_submission(
         test_a_df,
         model_bundle,

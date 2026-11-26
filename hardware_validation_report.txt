@@ -1,0 +1,113 @@
+==============================================================================
+QUANTUM CYBERSHIELD — FULL 1,000-ROW VALIDATION ON REAL IBM QUANTUM HARDWARE
+==============================================================================
+Completed Timestamp:      2026-11-26 18:26:31 UTC
+IBM Quantum Backend:      ibm_quebec (156 physical qubits)
+Job ID:                   dc47h7eq4uuc73a8aheg
+Dashboard URL:            https://quantum.cloud.ibm.com/jobs/dc47h7eq4uuc73a8aheg
+Validation Rows Executed: 1000 / 1000 (100% of validation.csv)
+Landmarks Executed:       12 stratified train.csv landmarks (scale=0.5)
+Total Real QPU Overlaps:  12,000 validation + 288 train-cal
+Spatial Parallelism:      6 isolated 8-qubit chains per PUB (2 PUBs)
+Shots per Binding:        512 | Dynamical Decoupling: enabled (XY4)
+
+Kernel Fidelity Agreement Across All 12,000 Real IBM QPU Validation Overlaps:
+  Raw QPU vs. Ideal:        Pearson r = 0.9390 (p=0.00e+00) | Spearman rho = 0.9388
+  Train-Cal QPU vs. Ideal:  Pearson r = 0.9774 (p=0.00e+00) | Spearman rho = 0.9771 | MAE = 0.0314
+  Prediction Agreement:     Pure QK = 83.20% | Hybrid = 95.80%
+
+--- 1. PURE REAL IBM QPU QUANTUM KERNEL (100% Hardware Features, 1,000 Validation Rows) ---
+Overall Accuracy:     0.6910 (691/1000)
+  Macro-F1:           0.6360  
+  Stealth-F1:         0.3465  
+  Stealth Precision:  0.3128  
+  Stealth Recall:     0.3882 | Benign-Not-Attack: 0.7118
+
+  Label         Precision     Recall   F1-Score  Correct / Support
+  ----------------------------------------------------------------
+  0_benign         0.8170     0.7118     0.7608      442 / 621    
+  1_loud           0.7379     0.8756     0.8009      183 / 209    
+  2_stealth        0.3128     0.3882     0.3465       66 / 170    
+
+  Confusion Matrix (rows = True, cols = Predicted):
+               Pred 0_ben Pred 1_lou Pred 2_ste
+  0_benign            442         49        130
+  1_loud               11        183         15
+  2_stealth            88         16         66
+
+---    [Reference] Pure Ideal Statevector Quantum Kernel (Same 12 Landmarks) ---
+Overall Accuracy:     0.6940 (694/1000)
+  Macro-F1:           0.6633 
+  Stealth-F1:         0.3928 
+  Stealth Precision:  0.3187 
+  Stealth Recall:     0.5118 | Benign-Not-Attack: 0.6828
+
+  Label         Precision     Recall   F1-Score  Correct / Support
+  ----------------------------------------------------------------
+  0_benign         0.8463     0.6828     0.7558      424 / 621    
+  1_loud           0.8097     0.8756     0.8414      183 / 209    
+  2_stealth        0.3187     0.5118     0.3928       87 / 170    
+
+  Confusion Matrix (rows = True, cols = Predicted):
+               Pred 0_ben Pred 1_lou Pred 2_ste
+  0_benign            424         31        166
+  1_loud                6        183         20
+  2_stealth            71         12         87
+
+--- 2. HYBRID REAL IBM QPU + CLASSICAL ENSEMBLE (35% Real QPU + 45% HGB + 20% ET, CV-Tuned) ---
+Overall Accuracy:     0.7690 (769/1000)
+  Macro-F1:           0.7204 
+  Stealth-F1:         0.4233 
+  Stealth Precision:  0.3846
+  Stealth Recall:     0.4706 | Benign-Not-Attack: 0.8196
+
+  Label         Precision     Recall   F1-Score  Correct / Support
+  ----------------------------------------------------------------
+  0_benign         0.8427     0.8196     0.8310      509 / 621    
+  1_loud           0.9574     0.8612     0.9068      180 / 209    
+  2_stealth        0.3846     0.4706     0.4233       80 / 170    
+
+  Confusion Matrix (rows = True, cols = Predicted):
+               Pred 0_ben Pred 1_lou Pred 2_ste
+  0_benign            509          6        106
+  1_loud                7        180         22
+  2_stealth            88          2         80
+
+---    [Reference] Hybrid Ideal Statevector + Classical Ensemble (CV-Tuned) ---
+Overall Accuracy:     0.7630 (763/1000)
+  Macro-F1:           0.7259 
+  Stealth-F1:         0.4395 
+  Stealth Precision:  0.3787  
+  Stealth Recall:     0.5235 | Benign-Not-Attack: 0.7939
+
+  Label         Precision     Recall   F1-Score  Correct / Support
+  ----------------------------------------------------------------
+  0_benign         0.8515     0.7939     0.8217      493 / 621    
+  1_loud           0.9731     0.8660     0.9165      181 / 209    
+  2_stealth        0.3787     0.5235     0.4395       89 / 170    
+
+  Confusion Matrix (rows = True, cols = Predicted):
+               Pred 0_ben Pred 1_lou Pred 2_ste
+  0_benign            493          4        124
+  1_loud                6        181         22
+  2_stealth            80          1         89
+
+--- 3. HYBRID REAL IBM QPU + CLASSICAL ENSEMBLE (Default Argmax) ---
+Overall Accuracy:     0.7710 (771/1000)
+  Macro-F1:           0.7174  
+  Stealth-F1:         0.4190 
+  Stealth Precision:  0.3989
+  Stealth Recall:     0.4412 | Benign-Not-Attack: 0.8132
+
+  Label         Precision     Recall   F1-Score  Correct / Support
+  ----------------------------------------------------------------
+  0_benign         0.8431     0.8132     0.8279      505 / 621    
+  1_loud           0.8967     0.9139     0.9052      191 / 209    
+  2_stealth        0.3989     0.4412     0.4190       75 / 170    
+
+  Confusion Matrix (rows = True, cols = Predicted):
+               Pred 0_ben Pred 1_lou Pred 2_ste
+  0_benign            505         15        101
+  1_loud                6        191         12
+  2_stealth            88          7         75
+
